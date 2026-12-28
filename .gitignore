@@ -1,0 +1,13 @@
+/.orca/
+node_modules/
+*.log
+*.aux
+*.bbl
+*.blg
+*.pdf
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.zip
+.DS_Store
+Thumbs.db

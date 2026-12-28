@@ -1,0 +1,186 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "latex-sync",
+  "name": "LaTeX Sync",
+  "version": "1.0.0",
+  "description": "Select text in the PDF to reveal and highlight the matching LaTeX source. Includes a live split preview, SyncTeX navigation and bibliography support.",
+  "author": {
+    "name": "Xuantong-L",
+    "url": "https://github.com/Xuantong-L"
+  },
+  "repository": "https://github.com/Xuantong-L/latex-sync",
+  "homepage": "https://github.com/Xuantong-L/latex-sync",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "LaTeX Sync pairs a blue PDF selection with a gold source highlight."
+  },
+  "screenshots": [
+    {
+      "path": "images/glider.png",
+      "caption": "A selection across two lines of rendered text highlights the corresponding LaTeX on the left.",
+      "theme": "light",
+      "alt": "The blue selection in the glider PDF corresponds to two gold highlights on source lines 25 and 26."
+    },
+    {
+      "path": "images/ratio.png",
+      "caption": "Drag in reverse to find the source of a sentence in the same document.",
+      "theme": "light",
+      "alt": "At 125% zoom, the selected phrase about glide ratio is highlighted on source line 30."
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "pluginApi": 1,
+  "main": "worker/main.mjs",
+  "contributes": {
+    "settings": [
+      {
+        "key": "selectionSync",
+        "title": "Highlight PDF selection in source",
+        "description": "In the split view, highlight the matching LaTeX on mouse release. The PDF retains its selection.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "engine",
+        "title": "TeX engine",
+        "description": "Auto uses a `% !TEX program = ...` comment when present, XeLaTeX when the preamble loads fontspec, unicode-math or polyglossia, and pdfLaTeX otherwise.",
+        "type": "string",
+        "enum": [
+          "auto",
+          "pdflatex",
+          "xelatex",
+          "lualatex"
+        ],
+        "enumLabels": [
+          "Auto",
+          "pdfLaTeX",
+          "XeLaTeX",
+          "LuaLaTeX"
+        ],
+        "default": "auto"
+      },
+      {
+        "key": "useLatexmk",
+        "title": "Use latexmk when installed",
+        "description": "latexmk decides how many passes and when to run BibTeX or Biber. Without it the plugin runs the engine, the bibliography tool and the reruns itself.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "copilotEnabled",
+        "title": "GitHub Copilot inline suggestions",
+        "description": "In Editor | PDF for local workspaces, send text near the cursor to GitHub via the installed Copilot language server. Requires an existing Copilot sign-in.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "followPdf",
+        "title": "Source follows the PDF",
+        "description": "In Editor | PDF, scrolling the PDF scrolls the source to the same passage. The cursor stays where it is.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "autoCompile",
+        "title": "Compile as you type",
+        "description": "Rebuild after each pause in typing and whenever a project file changes on disk. Off means only the Recompile button builds.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "debounceMs",
+        "title": "Delay before compiling (ms)",
+        "description": "How long to wait after the last change before compiling.",
+        "type": "integer",
+        "default": 400,
+        "minimum": 0,
+        "maximum": 10000
+      },
+      {
+        "key": "precompilePreamble",
+        "title": "Precompile the preamble",
+        "description": "pdfLaTeX only. Saves the part before \\begin{document} as a format file and starts each build from it, so packages are not loaded again on every keystroke. Needs the mylatexformat package (part of a full TeX Live); without it, or when the preamble cannot be saved this way, builds run as usual.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "outDir",
+        "title": "Output folder",
+        "description": "Folder for the PDF and auxiliary files, relative to the main .tex file. Empty keeps them in the system cache (orca-latex-sync), so the project stays clean.",
+        "type": "string",
+        "default": "",
+        "placeholder": "build",
+        "maxLength": 200
+      },
+      {
+        "key": "sshFolders",
+        "title": "SSH folders",
+        "description": "For documents on an SSH host. One folder per line, as host:/full/path (host as you would type it after ssh; user@host:/path and ssh://user@host:port/path work too). The plugin connects to these hosts with your own ssh, copies the folder's TeX files here to build them, and checks for changes every few seconds while a preview is open. Empty: the plugin never connects anywhere.",
+        "type": "string",
+        "multiline": true,
+        "default": "",
+        "placeholder": "myserver:/home/me/paper",
+        "maxLength": 4000
+      },
+      {
+        "key": "uploadPdf",
+        "title": "Copy the PDF to the SSH host",
+        "description": "For a document in one of the SSH folders: after a build without errors from saved files, write the PDF next to the main .tex file on the host, replacing the one there. The status line shows when it syncs. Off: the plugin writes nothing on the host.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "shellEscape",
+        "title": "Allow shell escape",
+        "description": "Pass -shell-escape, which packages such as minted need. It lets the document run commands on your machine, so enable it only for documents you trust.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "trustProjectLatexmkrc",
+        "title": "Run the project's latexmkrc",
+        "description": "Let latexmk run a latexmkrc or .latexmkrc in the document's folder. It is Perl that runs on your machine whenever the document builds, so enable it only for projects you trust. Your own ~/.latexmkrc is always read.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "texBinDir",
+        "title": "Extra TeX bin folder",
+        "description": "Searched before PATH, for a TeX Live that is not on Orca's PATH.",
+        "type": "string",
+        "default": "",
+        "placeholder": "/usr/local/texlive/2026/bin/x86_64-linux",
+        "maxLength": 500
+      }
+    ],
+    "customEditors": [
+      {
+        "id": "split",
+        "title": "LaTeX Sync | Editor + PDF",
+        "extensions": [
+          ".tex"
+        ],
+        "entry": "editor/split.html",
+        "priority": "option",
+        "contentKind": "text"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ]
+}

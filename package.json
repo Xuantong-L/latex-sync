@@ -1,0 +1,12 @@
+{
+  "name": "latex-sync",
+  "private": true,
+  "type": "module",
+  "description": "Select text in the PDF to reveal and highlight the matching LaTeX source. Includes a live split preview, SyncTeX navigation and bibliography support.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "version": "1.0.0",
+  "license": "MIT",
+  "repository": "https://github.com/Xuantong-L/latex-sync"
+}

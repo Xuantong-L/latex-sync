@@ -1,0 +1,50 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,xcolor,booktabs}
+
+\definecolor{ink}{HTML}{193750}
+\definecolor{sea}{HTML}{007B75}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\pagestyle{empty}
+
+\begin{document}
+\color{ink}
+
+{\sffamily\bfseries\color{sea}
+ FIELD NOTES \hfill FLIGHT / 01}\par
+\hrule
+\vspace{12pt}
+
+{\Huge A paper glider in flight}\par
+{\large\itshape How far can a single fold carry a wing?}
+
+\section*{A test in the hallway}
+Two gliders started from the same height.
+The wider wing traced a slower arc
+and landed beyond the blue marker.
+We measured each flight from the same line.
+
+\section*{Comparing the flights}
+The glide ratio compares the horizontal distance
+$d$ with the drop in height $h$.
+For the wider wing we recorded
+\[
+  G = \frac{d}{h} = \frac{6.0}{1.5} = 4.
+\]
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Wing shape & Distance & Glide ratio \\
+\midrule
+Narrow & 4.5 m & 3.0 \\
+Wide   & 6.0 m & 4.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\small\color{sea}
+Illustrative data for the LaTeX Sync demo.
+\end{document}
